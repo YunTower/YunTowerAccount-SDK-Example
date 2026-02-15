@@ -1,0 +1,57 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "74a076218ab278d0c6f76c1ee8e30a58",
+    "packages": [
+        {
+            "name": "yuntower/yuntower-account-php-sdk",
+            "version": "1.0.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/YunTower/YunTowerAccount-PHPSDK.git",
+                "reference": "c78ea5548242bd5b3fdbca588418b56c9ffeb26a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/YunTower/YunTowerAccount-PHPSDK/zipball/c78ea5548242bd5b3fdbca588418b56c9ffeb26a",
+                "reference": "c78ea5548242bd5b3fdbca588418b56c9ffeb26a",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Yuntower\\AccountSDK\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "ohhhfish"
+                }
+            ],
+            "support": {
+                "issues": "https://github.com/YunTower/YunTowerAccount-PHPSDK/issues",
+                "source": "https://github.com/YunTower/YunTowerAccount-PHPSDK/tree/v1.0.6"
+            },
+            "time": "2026-02-15T09:25:16+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "plugin-api-version": "2.6.0"
+}

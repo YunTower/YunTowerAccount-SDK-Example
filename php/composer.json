@@ -1,0 +1,17 @@
+{
+    "name": "fish/php",
+    "autoload": {
+        "psr-4": {
+            "Fish\\Php\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "ohhhfish",
+            "email": "xyfishcn@qq.com"
+        }
+    ],
+    "require": {
+        "yuntower/yuntower-account-php-sdk": "^1.0"
+    }
+}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OAuth 桌面端测试应用</title>
+    <style>
+      body { font-family: sans-serif; padding: 16px; }
+      #loginSection { margin-bottom: 16px; }
+      #profileSection { margin-top: 16px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; max-width: 400px; }
+      #profileSection h3 { margin-top: 0; }
+      .profile-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+      .profile-row img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+      .nickname-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+      .nickname-row input { flex: 1; padding: 6px 10px; }
+      .msg { margin-top: 8px; font-size: 12px; color: #666; }
+      .msg.err { color: #c00; }
+      pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <section id="loginSection">
+      <button id="loginBtn">使用云塔账号登录</button>
+    </section>
+    <pre id="result"></pre>
+
+    <section id="profileSection" style="display: none;">
+      <h3>个人资料</h3>
+      <div class="profile-row">
+        <img id="avatarImg" src="" alt="头像" />
+        <div>
+          <div id="displayNickname"></div>
+          <button id="avatarBtn" type="button">上传头像</button>
+        </div>
+      </div>
+      <div class="nickname-row">
+        <input id="nicknameInput" type="text" placeholder="昵称 1–64 字符" maxlength="64" />
+        <button id="nicknameBtn" type="button">修改昵称</button>
+      </div>
+      <div id="profileMsg" class="msg"></div>
+    </section>
+
+    <script>
+      const { ipcRenderer } = require("electron");
+      const loginBtn = document.getElementById("loginBtn");
+      const result = document.getElementById("result");
+      const profileSection = document.getElementById("profileSection");
+      const avatarImg = document.getElementById("avatarImg");
+      const displayNickname = document.getElementById("displayNickname");
+      const nicknameInput = document.getElementById("nicknameInput");
+      const nicknameBtn = document.getElementById("nicknameBtn");
+      const avatarBtn = document.getElementById("avatarBtn");
+      const profileMsg = document.getElementById("profileMsg");
+
+      let accessToken = null;
+      let currentUser = null;
+
+      function showProfileMsg(text, isError) {
+        profileMsg.textContent = text;
+        profileMsg.classList.toggle("err", !!isError);
+      }
+
+      function renderProfile(user) {
+        currentUser = user;
+        const profile = (user && user.profile) || {};
+        const avatarUrl = profile.avatar || "";
+        const nickname = profile.nickname || "";
+        avatarImg.src = avatarUrl || "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'/><text x='24' y='28' text-anchor='middle' fill='%23999' font-size='12'>头像</text></svg>";
+        displayNickname.textContent = nickname || "(未设置)";
+        nicknameInput.value = nickname;
+      }
+
+      loginBtn.onclick = () => ipcRenderer.send("start-oauth");
+
+      ipcRenderer.on("oauth-started", () => {
+        result.textContent = "已打开浏览器，请在浏览器中完成授权…";
+      });
+
+      ipcRenderer.on("oauth-success", (_event, { token, user }) => {
+        accessToken = token.access_token;
+        result.textContent = JSON.stringify(
+          {
+            token: {
+              ...token,
+              access_token: token.access_token?.slice(0, 20) + "…",
+            },
+            user,
+          },
+          null,
+          2,
+        );
+        profileSection.style.display = "block";
+        renderProfile(user || {});
+      });
+
+      ipcRenderer.on("oauth-error", (_event, err) => {
+        result.textContent = "授权失败: " + (err.message || err);
+      });
+
+      nicknameBtn.onclick = async () => {
+        const nickname = nicknameInput.value.trim();
+        if (!accessToken) {
+          showProfileMsg("请先登录", true);
+          return;
+        }
+        if (nickname.length < 1 || nickname.length > 64) {
+          showProfileMsg("昵称须为 1–64 个字符", true);
+          return;
+        }
+        showProfileMsg("提交中…");
+        try {
+          const res = await ipcRenderer.invoke("set-nickname", {
+            accessToken,
+            nickname,
+          });
+          if (res && res.code === 0) {
+            displayNickname.textContent = nickname;
+            showProfileMsg("昵称已更新");
+          } else {
+            showProfileMsg((res && res.msg) || "修改失败", true);
+          }
+        } catch (e) {
+          showProfileMsg(e && e.message ? e.message : String(e), true);
+        }
+      };
+
+      avatarBtn.onclick = async () => {
+        if (!accessToken) {
+          showProfileMsg("请先登录", true);
+          return;
+        }
+        showProfileMsg("请选择图片…");
+        try {
+          const res = await ipcRenderer.invoke("set-avatar", { accessToken });
+          if (res && res.canceled) {
+            showProfileMsg("已取消选择");
+            return;
+          }
+          if (res && res.code === 0 && res.data && res.data.url) {
+            avatarImg.src = (res.data.url.startsWith("http") ? "" : "https://account.yuntower.com") + res.data.url;
+            showProfileMsg("头像已更新");
+          } else {
+            showProfileMsg((res && res.msg) || "上传失败", true);
+          }
+        } catch (e) {
+          showProfileMsg(e && e.message ? e.message : String(e), true);
+        }
+      };
+    </script>
+  </body>
+</html>

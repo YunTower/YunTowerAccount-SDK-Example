@@ -1,0 +1,29 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@yuntower/yuntower-account-node-sdk':
+        specifier: ^0.0.20
+        version: 0.0.20
+
+packages:
+
+  '@yuntower/yuntower-account-node-sdk@0.0.20':
+    resolution: {integrity: sha512-oUgjH8pPQpdbl2CG9PUqAO6JGK+3hREc/AveZRw2VqMIGGhtVLZe+QTnxP9tWStYQ0vda+UmchmmkY54kbK0cg==}
+
+  undici-types@6.23.0:
+    resolution: {integrity: sha512-HN7GeXgBUs1StmY/vf9hIH11LrNI5SfqmFVtxKyp9Dhuf1P1cDSRlS+H1NJDaGOWzlI08q+NmiHgu11Vx6QnhA==}
+
+snapshots:
+
+  '@yuntower/yuntower-account-node-sdk@0.0.20':
+    dependencies:
+      undici-types: 6.23.0
+
+  undici-types@6.23.0: {}

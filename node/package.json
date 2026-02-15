@@ -1,0 +1,19 @@
+{
+  "name": "doc",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "main": "src/example.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "example": "node src/example.js",
+    "start": "node src/example.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.16.1",
+  "dependencies": {
+    "@yuntower/yuntower-account-node-sdk": "^0.0.20"
+  }
+}
